@@ -1,0 +1,337 @@
+---
+title: "GeoReM Quality Tools from R"
+author: "Corresponding author: Marie K. Traun, marie.traun@uni-goettingen.de"
+date: "Date: 2026-03-17"
+output:
+  pdf_document: default
+  html_document: default
+editor_options: 
+  markdown: 
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Introduction
+
+This notebook shows how to use the GeoReM API to run inter-study bias
+quality tools directly into a R work environment. The notebook is a
+supplementary material to our paper, xxx, which explain in greater
+details the theory and application of the tools:
+
+ref
+
+All documentation on the possible tool end-points are also documented
+here:
+<https://georem-database-api.d.sub.uni-goettingen.de/api/v1/swagger/index.html>
+
+Additionally, we present a concrete examples for users on how to use the
+tools and make a few basic plots.
+
+## Packages Required
+
+Please install these packages by running the commands below if not
+already installed.
+
+-   install.packages("httr")
+-   install.packages("getPass")
+-   install.packages("tidyverse")
+-   install.packages("jsonlite")
+
+Please note: The API is still under development and the performance will
+be continuously improved.
+
+### Load the packages
+
+```{r message = F}
+library(httr)
+library(getPass)
+library(tidyverse)
+library(jsonlite)
+```
+
+## Get your API key
+
+In order to access the quality tools in the GeoReM database, you need to
+obtain and use an API key. This API key acts as an access credential,
+functioning as both a unique identifier and a secure means of accessing
+the API.
+
+You can contact us with your request for a key here:
+[digis-info\@uni-goettingen.de](mailto:digis-info@uni-goettingen.de){.email}.
+
+Once you have obtained your API key, you must store it securely and keep
+it confidential. Exposure can lead to unauthorized access to the GeoReM
+database, data corruption or even denial of access if the provider
+detects misuse. In this R application, the API key is requested during
+the tool query if not provided in the function call.
+
+If you have your API key, you can paste it in as you call the tool
+functions in the console password pop-up. Or, you can save it in a
+separate config.R file in the same folder directory, and call it using
+source:
+
+```{r}
+# config.R contains small script with just this line:
+# api_key = "your-api-key-here"
+
+# Set your working directory where the config.R is located
+setwd("/Users/marietraun/Documents/Projects/interBiasTool")
+
+# load config with the key
+source("config.R")
+```
+
+## The tool functions
+
+For ease of use we setup two tool wrapper functions, one for the quality
+report and one for the outlier tools. They use the httr PUT command to
+call the API, and export the result in a "R friendly" format, e.g. data
+frame.
+
+### Inter-study bias quality report
+
+This function performs a inter-study bias data quality report, where
+based on a list of references (DOIs or GeoReM ids). It returns a table
+with relative and absolute offsets to certified or recommended reference
+material values for each reference (paper) incl. method metadata.
+
+Requirements:
+
+-   doi_list: A single text string containing DOIs (or any PID)
+    separated by commas
+
+-   georem_list: Optional. An integer array of GeoReM IDs. A more direct
+    entry path and a little faster.
+
+```{r}
+quality_report <- function(params = NULL, key = NULL){
+  # define the base url of the API
+  base_url <- "https://georem-database-api.d.sub.uni-goettingen.de/api/v1/quality/ibr"
+  
+  # prompt user for api key if not provided
+  if (is.null(key)==T){
+    key <- getPass("No key detected, please paste GeoReM API KEY here: ")
+  }
+  
+  # pass the body (params) of the request to the API
+  response <- PUT(base_url, 
+                  add_headers("GEOREM-API-ACCESSKEY" = key, 
+                              "accept"= "application/json"),
+                  body = toJSON(params))
+  
+  if (response$status_code == 200){
+    print("API query successful!")
+    print(response)
+    # succesful request returns a R data frame from the json formatted result object
+    content <- fromJSON(content(response, as = "text"))
+    return(content)
+  }
+    else {
+    # error message in case of failing request
+    print(paste0("API query error, Statuscode: ",response$status_code))
+    print(response)
+    }
+}
+```
+
+### Outlier tools
+
+These tools perform either the interquartile (boxplot) outlier check
+("bot" end-point) (Tukey, 1977) or the Horwitz outlier check ("hot"
+end-point) (Horwitz & Albert, 1995) on a user provided value to check if
+it falls within the range of GeoReMs best values. If the end-point is
+not specified in the function call, it uses the interquartile (boxplot)
+outlier check (bot).
+
+Requirements:
+
+-   value: the value to be tested
+
+-   ref_mat: the reference material name (as per GeoReM vocabulary)
+
+-   analyte: the analyte (compound/substance/element/isotope) to check
+    the values for.
+
+-   unit: Optional unit name (as per GeoReM vocabulary). When not given,
+    the search does not consider units, which works well for unitless
+    parameters like ratios and isotopes or parameters where the unit is
+    always the same.
+
+-   k factor (hot only): Optional Horwitz test parameter, set between
+    0.01 and 0.02, 0.02 is default.
+
+```{r}
+outlier_tool <- function(tool = 'bot', params = NULL, key = NULL){
+  
+  base_url <- "https://georem-database-api.d.sub.uni-goettingen.de/api/v1/quality/"
+  
+  if (is.null(key)==T){
+    key <- getPass("No key detected, please paste GeoReM API KEY here: ")
+  }
+  
+  response <- PUT(paste0(base_url,tool), 
+                  add_headers("GEOREM-API-ACCESSKEY" = key, 
+                              "accept"= "application/json"),
+                  body = toJSON(params, auto_unbox = T))
+  
+  if (response$status_code == 200){
+    print("API query successful!")
+    print(response)
+    content <- content(response)
+    return(content)
+  }
+    else {
+    print(paste0("API query error, Statuscode: ",response$status_code))
+    print(response)
+    }
+}
+```
+
+# EXAMPLES
+
+Below, we present examples of running the data quality report tool for
+three papers; (Bizimis et al., 2007; Hoernle et al., 2002; Kieffer et
+al., 2002). We display the data quality report using both the DOIs for
+these papers: 10.1016/j.epsl.2007.02.036, 10.1093/petrology/43.7.1259,
+10.1007/s004100100308, and their corresponding GeoReM IDs: 248, 250,
+2790.
+
+We save the result as a R data frame called "result".
+
+## Quality report DOIs
+
+The quality report using the DOIs (or persistent identifiers in
+general), taking a DOI text string input:
+
+```{r}
+params <- list(doi_list = c('10.1016/j.epsl.2007.02.036, 10.1093/petrology/43.7.1259, 10.1007/s004100100308'))
+
+result <- quality_report(params = params, key = api_key) # paste in the key as a string to get the result!
+```
+
+## Quality report GeoReM IDs
+
+Alternative and slightly faster version, if you know the GeoReM IDs
+already taking an integer array as input:
+
+```{r}
+params <- list(georem_list = c(248,250,2790))
+
+result <- quality_report(params = params, key = api_key) # paste in the key as a string to get the result!
+```
+
+### Save local csv
+
+After extracting the quality report data from the API, you can continue
+working with it from R as a normal data frame, or save it as a csv on
+your computer to work with from other programs or to load back into R
+later without having to recall the API if you are checking a large
+compilation.
+
+```{r}
+write.csv(result, file = "/Users/marietraun/Documents/Projects/interBiasTool/quality_report_result.csv", row.names = FALSE)
+```
+
+### Quality report plots
+
+Here, we show an example to work with the quality report tool in a
+visual qualitative way. We can use the relative offset column to compare
+the alignment of reference material values for all analytes in these
+three example papers, or the absolute offset if we are focusing on each
+analyte individually and e.g. the method.
+
+```{r message = F, warning = F}
+
+ggplot(result)+ 
+  geom_histogram(aes(offset_rel, fill = analyte), linewidth = 0.2, bins = 50, color = "black")+
+  scale_y_continuous(expand = expansion(mult = c(0, .05)),guide = guide_axis(minor.ticks = TRUE))+
+  scale_x_continuous(guide = guide_axis(minor.ticks = TRUE))+
+  coord_trans(y = "sqrt")+
+  labs(x = 'offset relative')+
+  theme_bw()
+
+```
+
+```{r, fig.height = 13, fig.width=10, message = F, warning = F}
+ggplot(result)+ 
+  geom_histogram(aes(offset_abs, fill = method), linewidth = 0.2, color = "black")+
+  facet_wrap(~analyte, ncol = 5, scales = "free")+
+  scale_y_continuous(expand = expansion(mult = c(0, .05)),guide = guide_axis(minor.ticks = TRUE))+
+  scale_x_continuous(guide = guide_axis(minor.ticks = TRUE))+
+  labs(x = 'offset absolute units')+
+  theme_bw()
+```
+
+## Interquartile Outlier (bot)
+
+Now we present how to use the outlier tools, which can be used with the
+data from the quality report or independently to check reference
+material values in a lightweight way.
+
+The outlier tools check if a specific value is within range or not.
+Here, we test the first value from the quality report above (Rb
+concentration on reference material CRPG BR), if it is within range or
+not.
+
+The interquartile outlier check gives the result "TRUE", meaning the
+value is within range ("good").
+
+```{r}
+params <- list(analyte = result$analyte[1], # "Rb", 
+               ref_mat = result$ref_mat[1], # "CRPG BR"
+               value = result$value[1], # 49.6
+               unit = result$unit[1]) # "µg/g", optional
+
+outlier_tool(params = params, key = api_key)
+```
+
+## Horwitz Outlier (hot)
+
+The Horwitz outlier check gives the result "FALSE", meaning the value is
+not within range of the Horwitz criteria (ie. "not good"). The Horwitz
+criteria works well for theoretical concentration range limits and is
+stricter than the interquartile outlier criteria in this case.
+
+```{r}
+params <- list(value = result$value[1], # 49.6
+               ref_mat = result$ref_mat[1], # "CRPG BR"
+               analyte = result$analyte[1], # "Rb", 
+               unit = result$unit[1], # "µg/g", optional
+               k = 0.02) # optional
+
+outlier_tool(tool = "hot", params = params, key = api_key)
+```
+
+# References
+
+Bizimis, M., Griselin, M., Lassiter, J. C., Salters, V. J. M., & Sen, G.
+(2007). Ancient recycled mantle lithosphere in the Hawaiian plume:
+Osmium–Hafnium isotopic evidence from peridotite mantle xenoliths. Earth
+and Planetary Science Letters, 257(1), 259–273.
+<https://doi.org/10.1016/j.epsl.2007.02.036>
+
+Hoernle, K., Tilton, G., Le Bas, M. J., Duggen, S., & Garbe-Schönberg,
+D. (2002). Geochemistry of oceanic carbonatites compared with
+continental carbonatites: Mantle recycling of oceanic crustal carbonate.
+Contributions to Mineralogy and Petrology, 142(5), 520–542.
+<https://doi.org/10.1007/s004100100308>
+
+Horwitz, W., & Albert, R. (1995). Precision in analytical measurements:
+Expected values and consequences in geochemical analyses. Fresenius’
+Journal of Analytical Chemistry, 351(6), 507–513.
+<https://doi.org/10.1007/BF00322724>
+
+Jochum, K. P., Nohl, U., Herwig, K., Lammel, E., Stoll, B., & Hofmann,
+A. W. (2005). GeoReM: A New Geochemical Database for Reference Materials
+and Isotopic Standards. Geostandards and Geoanalytical Research, 29(3),
+333–338. <https://doi.org/10.1111/j.1751-908X.2005.tb00904.x>
+
+Kieffer, B., Arndt, N. T., & Weis, D. (2002). A Bimodal Alkalic Shield
+Volcano on Skiff Bank: Its Place in the Evolution of the Kerguelen
+Plateau. Journal of Petrology, 43(7), 1259–1286.
+<https://doi.org/10.1093/petrology/43.7.1259>
+
+Tukey, J. W. (1977). Exploratory Data Analysis. Addison-Wesley.
