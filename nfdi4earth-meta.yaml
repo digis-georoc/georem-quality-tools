@@ -1,16 +1,11 @@
 name: An adaptable quality evaluation tool for geochemical data
-description: some-description # optional
+description: Geochemical data composes compositional measurements like concentrations and isotope ratios of a wide selection of analytes. It is long tail data, with a highly complex set of analytical procedures bind each data point. This leads the data vulnerable to biases between analytical methods effects the quality of data compilations caused by these biases. In this pilot, we developed quality tools for cross checking metadata information and bias offsets using the knowledge databases GEOROC and GeoReM. These three tools are directly implemented into the databases in SQL and work on any set of sources from geochemical data compilation that a user supplies. The tools are made accessible through API and notebooks, making it easy for users to evaluate the quality and impact of metadata on geochemical data compilations. The tools is an important step in increased metadata awareness and critical for improving future geochemical big data applications. # optional
 keywords: # optional
   - geochemistry
   - data quality tool
   - reference material
   - GeoReM
   - GEOROC
-subjectArea: # optional
-  - dfgfo:3.41-02 # values must start with dfgfo:
-  - dfgfo:3.41-01 # + values must be from https://github.com/tibonto/DFG-Fachsystematik-Ontology/blob/main/dfgfo.ttl
-## INTERNAL NOTE: consider adding to schema:
-## fundingStartedAt, fundingEndedAt
 hasOutcome:
   # outcomes may be: SoftwareSourceCode, Publication, LHBArticle, Dataset 
   - type: SoftwareSourceCode # Allowed: SoftwareSourceCode or Article
@@ -33,7 +28,7 @@ hasOutcome:
 
     # optional addtional properties which are not representable in CIFF at
     # the moment:
-    hasNotebook: https://git.rwth-aachen.de/nfdi4earth/pilotsincubatorlab/incubator/camerardy/-/raw/main/tutorial.ipynb
+    hasNotebook: https://git.rwth-aachen.de/nfdi4earth/pilotsincubatorlab/pilots/GEOROC/-/blob/main/qualitool_demo_python.ipynb
     targetProduct: https://georem-database-api.d.sub.uni-goettingen.de/api/v1/swagger/index.html # the URL to a running service where the software is deployed
   - type: Publication
     # For type Article it is mandatory to add the doi of the article
@@ -44,7 +39,7 @@ hasOutcome:
     doi: 10.5281/zenodo.19181918
   - type: LHBArticle
     # provide URL of the article in the Living Handbook 
-    url: https://nfdi4earth.pages.rwth-aachen.de/livinghandbook/livinghandbook/Pilot_GMSDA.md_1/
+    url: https://git.rwth-aachen.de/nfdi4earth/pilotsincubatorlab/pilots/GEOROC/-/blob/main/lhb-acticle.md
   - type: Database
     # provide URL of the dataset's landing page
     url: https://georem.earth/ 
@@ -52,5 +47,5 @@ hasContributedTo:
   # contributions can be made to: SoftwareSourceCode, Publication, LHBArticle, Dataset  
   # provide the information in the same way as described above for hasOutcome, for example: 
   - type: SoftwareSourceCode
-    citationFile: https://raw.githubusercontent.com/citation-file-format/citation-file-format/main/CITATION.cff # URL to the file
+    citationFile: https://git.rwth-aachen.de/nfdi4earth/pilotsincubatorlab/pilots/GEOROC/-/blob/main/CITATION.cff # URL to the file
     repository-code: https://github.com/citation-file-format/citation-file-format
