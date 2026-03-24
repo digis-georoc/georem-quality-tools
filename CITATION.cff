@@ -8,7 +8,7 @@ authors:
 message: "If you use this software, please cite it using these metadata."
 abstract: Geochemical data composes compositional measurements like concentrations and isotope ratios of a wide selection of analytes. It is long tail data, with a highly complex set of analytical procedures bind each data point. This leads the data vulnerable to biases between analytical methods effects the quality of data compilations caused by these biases. In this pilot, we developed quality tools for cross checking metadata information and bias offsets using the knowledge databases GEOROC and GeoReM. These three tools are directly implemented into the databases in SQL and work on any set of sources from geochemical data compilation that a user supplies. The tools are made accessible through API and notebooks, making it easy for users to evaluate the quality and impact of metadata on geochemical data compilations. The tools is an important step in increased metadata awareness and critical for improving future geochemical big data applications.
 # license:
-#  - Creative Commons 4.0
+  - CC-BY-4.0
 keywords:
   - geochemical data
   - quality tool
