@@ -10,7 +10,11 @@ abstract: Geochemical data composes compositional measurements like concentratio
 license:
  - Creative Commons 4.0
 keywords:
-  - "geochemical data", "quality tool", "reference material","GeoReM", "GEOROC"
+  - geochemical data
+  - quality tool
+  - reference material
+  - GeoReM
+  - GEOROC
 type: software
 identifiers:
   - description: "DOI of this project"
