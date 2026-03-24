@@ -19,10 +19,7 @@ Initially, both files will be identical, but they may diverge as your project pr
 
 Checkout the [GitLab repositories](https://git.rwth-aachen.de/nfdi4earth/pilotsincubatorlab) and [LHB articles](https://nfdi4earth.pages.rwth-aachen.de/livinghandbook/livinghandbook/) of other (already completed) NFDI4Earth projects to get a sense of how to design your the README and article. Utilize the feature to evaluate repositories that serve as sources of inspiration.
 
-## Funding
 
-This work has been funded by the German Research Foundation (NFDI4Earth,
-DFG project no. 460036893, https://www.nfdi4earth.de/).
 
 # ***An adaptable quality evaluation tool for geochemical data***
 # Introduction
