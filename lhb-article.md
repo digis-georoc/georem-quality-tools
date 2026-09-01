@@ -51,7 +51,7 @@ Data quality control represents a significant challenge within Earth Sciences, f
 
 We present three tools integrated into the GeoReM database, which are made available to through the newly developed free and open GeoReM API. The three tools include two outlier tools: 1) allows users to check if a measured value for a reference material is within range of the recommended available value in GeoReM based the Horwitz outlier criteria (Horwitz & Albert, 1995). 2) Allows users to check if a measured value for a reference material is within the expected distribution of values in GeoReM based the interquartile outlier criteria (Tukey, 1977). 3) The third tool is a data quality report tool, which dynamically calculates and returns the inter-study bias based on reference material values in GeoReM for user provided paper identifiers (DOIs) for example from GEOROC or any geochemical compilation.
 
-The tools are available through our newly developed GeoReM API, and the end-points for the different tools can be found here: <https://georem-database-api.d.sub.uni-goettingen.de/api/v1/swagger/index.html>
+The tools are available through our newly developed GeoReM API, and the end-points for the different tools can be found here: <hhttps://api.georem.earth/api/v1/swagger/index.html>
 
 Demonstrations on how to use the tools is demonstrated in both python (jupyter) and R notebooks, available at the GitHub page: <https://git.rwth-aachen.de/nfdi4earth/pilotsincubatorlab/pilots/GEOROC> .
 
