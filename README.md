@@ -6,7 +6,7 @@ This Git repository shows how to use the GeoReM API to run inter-study bias qual
 
 All documentation on the possible tool end-points are also documented
 here:
-<https://georem-database-api.d.sub.uni-goettingen.de/api/v1/swagger/index.html>
+<https://api.georem.earth/api/v1/swagger/index.html>
 
 Please note: The API is still under development and the performance will
 be continuously improved.
