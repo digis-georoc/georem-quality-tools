@@ -18,14 +18,13 @@ knitr::opts_chunk$set(echo = TRUE)
 
 This notebook shows how to use the GeoReM API to run inter-study bias
 quality tools directly into a R work environment. The notebook is a
-supplementary material to our paper, xxx, which explain in greater
-details the theory and application of the tools:
+supplementary material to our paper, Traun et al. 2027, which explain in greater details the theory and application of the tools:
 
 ref
 
 All documentation on the possible tool end-points are also documented
 here:
-<https://georem-database-api.d.sub.uni-goettingen.de/api/v1/swagger/index.html>
+<https://api.georem.earth/api/v1/swagger/index.html>
 
 Additionally, we present a concrete examples for users on how to use the
 tools and make a few basic plots.
@@ -109,7 +108,7 @@ Requirements:
 ```{r}
 quality_report <- function(params = NULL, key = NULL){
   # define the base url of the API
-  base_url <- "https://georem-database-api.d.sub.uni-goettingen.de/api/v1/quality/ibr"
+  base_url <- "https://api.georem.earth/api/v1/quality/ibr"
   
   # prompt user for api key if not provided
   if (is.null(key)==T){
@@ -166,7 +165,7 @@ Requirements:
 ```{r}
 outlier_tool <- function(tool = 'bot', params = NULL, key = NULL){
   
-  base_url <- "https://georem-database-api.d.sub.uni-goettingen.de/api/v1/quality/"
+  base_url <- "https://api.georem.earth/api/v1/quality/"
   
   if (is.null(key)==T){
     key <- getPass("No key detected, please paste GeoReM API KEY here: ")
