@@ -29,7 +29,7 @@ hasOutcome:
     # optional addtional properties which are not representable in CIFF at
     # the moment:
     hasNotebook: https://git.rwth-aachen.de/nfdi4earth/pilotsincubatorlab/pilots/GEOROC/-/blob/main/qualitool_demo_python.ipynb
-    targetProduct: https://georem-database-api.d.sub.uni-goettingen.de/api/v1/swagger/index.html # the URL to a running service where the software is deployed
+    targetProduct: https://api.georem.earth/api/v1/swagger/index.html # the URL to a running service where the software is deployed
   - type: Publication
     # For type Article it is mandatory to add the doi of the article
     # It must be a doi which is resolvable at Zenodo (later: will extent
