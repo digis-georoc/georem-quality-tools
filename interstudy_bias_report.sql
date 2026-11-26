@@ -54,7 +54,7 @@ IF p_georem_ids IS NULL THEN
 	-- Result includes some metadata like unit, method and the original DOIs for reference
 	SELECT vals.reference_material AS ref_mat, vals.doi, vals.analyte, vals.value, vals.unit, recommend.ref_value, 
 	vals.value - recommend.ref_value AS offset_abs, 
-	vals.value/recommend.ref_value AS offset_rel, 
+	vals.value/NULLIF(recommend.ref_value,0) AS offset_rel, 
 	vals.method, vals.institution, vals.georem_cite_id as georem_id FROM vals
 	LEFT JOIN recommend ON vals.reference_material_id = recommend.reference_material_id AND vals.analyte_id = recommend.analyte_id AND COALESCE(vals.unit_id,-1) = COALESCE(recommend.unit_id,-1)
 	ORDER BY vals.doi, vals.reference_material_id, vals.analyte_id, vals.unit_id;
@@ -88,7 +88,7 @@ ELSE
 	-- Result includes some metadata like unit, method and the original DOIs for reference
 	SELECT vals.reference_material AS ref_mat, vals.doi, vals.analyte, vals.value, vals.unit, recommend.ref_value, 
 	vals.value - recommend.ref_value AS offset_abs, 
-	vals.value/recommend.ref_value AS offset_rel, 
+	vals.value/NULLIF(recommend.ref_value,0) AS offset_rel, 
 	vals.method, vals.institution, vals.georem_cite_id as georem_id FROM vals
 	LEFT JOIN recommend ON vals.reference_material_id = recommend.reference_material_id AND vals.analyte_id = recommend.analyte_id AND COALESCE(vals.unit_id,-1) = COALESCE(recommend.unit_id,-1)
 	ORDER BY vals.doi, vals.reference_material_id, vals.analyte_id, vals.unit_id;
