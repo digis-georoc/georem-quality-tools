@@ -1,5 +1,5 @@
 CREATE OR REPLACE FUNCTION georem.interstudy_bias_report(p_dois text, p_georem_ids integer[] DEFAULT NULL) 
-RETURNS TABLE(ref_mat text, doi text, analyte text, value float, unit text, ref_value float, offset_abs float, offset_rel float, method text, institution text, georem_id integer)
+RETURNS TABLE(ref_mat text, doi text, material text, analyte text, value float, unit text, ref_value float, offset_abs float, offset_rel float, method text, institution text, georem_id integer)
 AS $$
 
 DECLARE 
@@ -33,7 +33,7 @@ IF p_georem_ids IS NULL THEN
 	-- Matching with the dois in GeoReM. If it could not find a match in the query, it returns null for the georem_id and all subsequent data, but the original doi from the user will still be provided.
 	-- Looks up all the values from the user provided references in GeoReM	
 	vals AS (
-	SELECT dois.doi, b.georem_cite_id, b.pub_year, v.reference_material_id, v.analyte_id, v.unit_id, v.value, rm.reference_material, a.analyte, u.unit, m.method, i.institution FROM dois
+	SELECT dois.doi, b.georem_cite_id, b.pub_year, v.reference_material_id, v.analyte_id, v.unit_id, v.value, rm.reference_material, a.analyte, ma.material, u.unit, m.method, i.institution FROM dois
 	LEFT JOIN georem.citation b ON dois.doi = b.pid
 	LEFT JOIN georem.value v ON v.georem_cite_id = b.georem_cite_id
 	LEFT JOIN georem.reference_material rm ON v.reference_material_id = rm.reference_material_id
@@ -41,6 +41,7 @@ IF p_georem_ids IS NULL THEN
 	LEFT JOIN georem.unit u ON u.unit_id = v.unit_id
 	LEFT JOIN georem.method m ON m.method_id = v.method_id
 	LEFT JOIN georem.institution i ON i.institution_id = v.institution_id
+	LEFT JOIN georem.material ma ON ma.material_id = rm.material_id
 	),
 	-- retrieves the best recommendation values 
 	recommend AS (
@@ -52,7 +53,7 @@ IF p_georem_ids IS NULL THEN
 	)
 	-- Joins the certified values with the observed values based on the same reference material, analyte and unit, and calculates the relative and absolute offsets
 	-- Result includes some metadata like unit, method and the original DOIs for reference
-	SELECT vals.reference_material AS ref_mat, vals.doi, vals.analyte, vals.value, vals.unit, recommend.ref_value, 
+	SELECT vals.reference_material AS ref_mat, vals.doi, vals.material, vals.analyte, vals.value, vals.unit, recommend.ref_value, 
 	vals.value - recommend.ref_value AS offset_abs, 
 	vals.value/NULLIF(recommend.ref_value,0) AS offset_rel, 
 	vals.method, vals.institution, vals.georem_cite_id as georem_id FROM vals
@@ -67,7 +68,7 @@ ELSE
 	RETURN QUERY WITH 
 	-- Looks up all the values from the user provided references in GeoReM
 	vals AS (
-	SELECT b.pid as doi, refs.georem_cite_id, b.pub_year, v.reference_material_id, v.analyte_id, v.unit_id, v.value, rm.reference_material, a.analyte, u.unit, m.method, i.institution FROM (SELECT unnest(p_georem_ids) AS georem_cite_id) AS refs
+	SELECT b.pid as doi, refs.georem_cite_id, b.pub_year, v.reference_material_id, v.analyte_id, v.unit_id, v.value, rm.reference_material, a.analyte, ma.material, u.unit, m.method, i.institution FROM (SELECT unnest(p_georem_ids) AS georem_cite_id) AS refs
 	LEFT JOIN georem.citation b ON b.georem_cite_id = refs.georem_cite_id
 	LEFT JOIN georem.value v ON v.georem_cite_id = b.georem_cite_id
 	LEFT JOIN georem.reference_material rm ON v.reference_material_id = rm.reference_material_id
@@ -75,6 +76,7 @@ ELSE
 	LEFT JOIN georem.unit u ON u.unit_id = v.unit_id
 	LEFT JOIN georem.method m ON m.method_id = v.method_id
 	LEFT JOIN georem.institution i ON i.institution_id = v.institution_id
+	LEFT JOIN georem.material ma ON ma.material_id = rm.material_id
 	),
 	-- retrieves the best recommendation values 
 	recommend AS (
@@ -86,7 +88,7 @@ ELSE
 	)
 	-- Joins the certified values with the observed values based on the same reference material, analyte and unit, and calculates the relative and absolute offsets
 	-- Result includes some metadata like unit, method and the original DOIs for reference
-	SELECT vals.reference_material AS ref_mat, vals.doi, vals.analyte, vals.value, vals.unit, recommend.ref_value, 
+	SELECT vals.reference_material AS ref_mat, vals.doi, vals.material, vals.analyte, vals.value, vals.unit, recommend.ref_value, 
 	vals.value - recommend.ref_value AS offset_abs, 
 	vals.value/NULLIF(recommend.ref_value,0) AS offset_rel, 
 	vals.method, vals.institution, vals.georem_cite_id as georem_id FROM vals
